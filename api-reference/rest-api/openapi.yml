@@ -1866,7 +1866,7 @@ components:
           description: ID of the contract platform. For Ethereum contracts it is `eth-ethereum`, for Tron `trx-tron`, etc.
         type:
           type: string
-          description: 'Type of the contract. Currently supported values are: `ERC20`, `BEP2`, `TRC10`, `TRC20`, `Stellar Asset`, `Other`'
+          description: 'Type of the contract. Currently supported values are: `ERC20`, `BEP2`, `BEP20`, `TRC10`, `TRC20`, `Stellar Asset`, `SPL`, `Other`'
       required:
         - contract
         - platform

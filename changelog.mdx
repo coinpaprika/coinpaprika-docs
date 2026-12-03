@@ -3,6 +3,11 @@ title: Changelog
 sidebarTitle: Version history
 ---
 
+## 1.7.14 - 2026.12.03
+- Added `main_tags` (IDs of the main tags of the coin) to `/coins/{coin_id}`, and `type` and `category` to each item of its `tags` array
+- Added `category` (`id` and `name`, or `null` when the tag has none) to `/tags` and `/tags/{tag_id}`
+- Added new `/tag-categories` endpoint: the categories that group tags, with the IDs of their tags
+
 ## 1.7.13 - 2026.10.15
 - Added `circulating_supply` to `/tickers/{coin_id}/historical` and `/coins/{coin_id}/ohlcv/historical`, `/ohlcv/latest`, `/ohlcv/today`, available on Business, Ultimate and Enterprise (derived as market cap / price, an approximation)
 

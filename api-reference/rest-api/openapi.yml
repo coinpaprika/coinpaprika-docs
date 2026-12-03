@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  version: 1.7.13
+  version: 1.7.14
   title: Coinpaprika API
   license:
     name: MIT
@@ -859,6 +859,7 @@ paths:
         * name
         * description
         * type of tag: `technical` or `functional`
+        * category of the tag
         * number of coins with the tag
         * number of ICOs with the tag
 
@@ -905,6 +906,7 @@ paths:
         * name
         * description
         * type of tag: `technical` or `functional`
+        * category of the tag
         * number of coins with the tag
         * number of ICOs with the tag
 
@@ -941,6 +943,48 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/idNotFoundError'
+        '429':
+          description: too many requests
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/tooManyRequestsError'
+  /tag-categories:
+    get:
+      summary: List tag categories
+      operationId: getTagCategories
+      description: |
+        Returns the categories that group cryptocurrency tags, ordered by `position`:
+        * name
+        * description
+        * IDs of the tags in the category
+
+        **Available on the following API plans:**
+        - Free
+        - Starter
+        - Pro
+        - Business
+        - Enterprise
+
+        **Update interval:** Every 1 hour.
+      tags:
+        - Tags
+      security: []
+      x-codeSamples:
+        - lang: cURL
+          label: CLI
+          source: |
+            curl --request GET \
+            --url 'https://api.coinpaprika.com/v1/tag-categories'
+      responses:
+        '200':
+          description: successful operation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/tag_category'
         '429':
           description: too many requests
           content:
@@ -1824,6 +1868,71 @@ components:
         symbol:
           type: string
           example: ETH
+    tag_category_ref:
+      type: object
+      nullable: true
+      description: Category of the tag, or `null` when the tag has no category assigned yet
+      properties:
+        id:
+          type: string
+          example: layer-1
+          description: ID of the category
+        name:
+          type: string
+          example: Layer 1
+          description: Name of the category
+    coin_tag:
+      type: object
+      properties:
+        id:
+          type: string
+          example: blockchain-service
+          description: ID of the tag
+        name:
+          type: string
+          example: Blockchain Service
+          description: Name of the tag
+        type:
+          type: string
+          example: functional
+          description: Type of the tag - `technical` or `functional`
+        category:
+          $ref: '#/components/schemas/tag_category_ref'
+        coin_counter:
+          type: integer
+          example: 160
+          description: Number of coins with this tag
+        ico_counter:
+          type: integer
+          example: 80
+          description: Number of ico projects with this tag
+    tag_category:
+      type: object
+      properties:
+        id:
+          type: string
+          example: layer-1
+          description: ID of the category
+        name:
+          type: string
+          example: Layer 1
+          description: Name of the category
+        position:
+          type: integer
+          example: 1
+          description: Position of the category on lists, ascending
+        description:
+          type: string
+          example: Base blockchains that run their own network.
+          description: Description of the category
+        tags:
+          type: array
+          items:
+            type: string
+          example:
+            - blockchain-service
+            - smart-contracts
+          description: IDs of the tags in this category
     tag_simplified:
       type: object
       properties:
@@ -2006,8 +2115,17 @@ components:
         tags:
           type: array
           items:
-            $ref: '#/components/schemas/tag_simplified'
+            $ref: '#/components/schemas/coin_tag'
           description: The array of tags to which this coin was assigned on coinpaprika.com
+        main_tags:
+          type: array
+          nullable: true
+          items:
+            type: string
+          example:
+            - smart-contracts
+            - layer-1
+          description: IDs of the main tags of this coin, in order of importance. `null` when the coin has no main tags
         team:
           type: array
           items:
@@ -2422,6 +2540,8 @@ components:
         type:
           type: string
           example: functional
+        category:
+          $ref: '#/components/schemas/tag_category_ref'
         coins:
           type: array
           items:
